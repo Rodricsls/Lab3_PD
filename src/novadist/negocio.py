@@ -71,26 +71,36 @@ def ultimo_pedido_entregado(datos: Datos, cliente_id: str, hasta: date) -> list[
     return list(zip(filas["sku"], filas["cantidad"].astype(int), strict=True))
 
 
-SUELTAS = re.compile(r"\b(botell|lat|bols|sobre|unidad|libra|paquet|rollo|bote|pieza)\w*", re.IGNORECASE)
-DOCENA = re.compile(r"\b(media|medio|\d+|una|un|dos|tres|cuatro|cinco|seis)?\s*docenas?\b", re.IGNORECASE)
+NUMERO = (r"\d+|un|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|"
+          r"veinticuatro|treinta|media|medio")
+CANTIDAD_Y_UNIDAD = re.compile(rf"\b({NUMERO})\s+(\w+)", re.IGNORECASE)
+SUELTAS = re.compile(r"^(botell|lat|bols|sobre|unidad|libra|paquet|rollo|bote|pieza)", re.IGNORECASE)
+EMPAQUES = re.compile(r"^(fard|caj|display|quintal|paca|bulto|case)", re.IGNORECASE)
 NUMEROS = {"un": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6}
 
 
 def unidad_del_texto(texto: str, cantidad: int | None, unidad: str) -> tuple[int | None, str]:
     """La unidad se decide con el texto del cliente, no con el modelo.
 
-    Solo es 'suelta' si el fragmento lo dice (botellas, latas, bolsas, sobres, libras…); el
-    tamaño de la presentación ('600 ml', '40 g') no es una unidad. 'Docena' se cuenta en
-    unidades sueltas (media docena = 6).
+    Es la palabra que sigue a la primera cantidad del fragmento: "36 bolsas de café" es
+    suelta; "3 fardos de arroz ceiba de libra" o "6 fardos de papel suave 12 rollos" no, porque
+    "libra" y "rollos" son parte del nombre del producto. El tamaño de la presentación
+    ("600 ml") tampoco es unidad. "Docena" se cuenta en unidades sueltas (media docena = 6).
     """
-    if m := DOCENA.search(texto):
-        palabra = (m.group(1) or "una").lower()
-        if palabra in ("media", "medio"):
-            return 6, "unidad_suelta"
-        docenas = int(palabra) if palabra.isdigit() else NUMEROS.get(palabra, 1)
-        return docenas * 12, "unidad_suelta"
-    if SUELTAS.search(texto):
-        return cantidad, "unidad_suelta"
+    m = CANTIDAD_Y_UNIDAD.search(texto)
+    if m:
+        numero, palabra = m.group(1).lower(), m.group(2).lower()
+        if palabra.startswith("docena"):
+            if numero in ("media", "medio"):
+                return 6, "unidad_suelta"
+            docenas = int(numero) if numero.isdigit() else NUMEROS.get(numero, 1)
+            return docenas * 12, "unidad_suelta"
+        if SUELTAS.match(palabra):
+            return cantidad, "unidad_suelta"
+        if EMPAQUES.match(palabra):
+            return cantidad, "empaque"
+    elif re.search(r"\b(media|una)?\s*docena\b", texto, re.IGNORECASE):
+        return (6 if re.search(r"\bmedia\b", texto, re.IGNORECASE) else 12), "unidad_suelta"
     return cantidad, ("empaque" if unidad == "empaque" else "no_indicada")
 
 

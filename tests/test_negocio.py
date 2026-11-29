@@ -135,6 +135,10 @@ def test_reglas_reproducen_las_respuestas_esperadas_de_desarrollo():
     ("media docena de pasta dental", 6, "no_indicada", (6, "unidad_suelta")),
     ("3 agua pura cristal 600 ml", 3, "unidad_suelta", (3, "no_indicada")),  # el tamaño no es unidad
     ("4 farditos de agua", 4, "empaque", (4, "empaque")),
+    ("3 fardos de arroz ceiba de libra", 3, "unidad_suelta", (3, "empaque")),  # "libra" es del nombre
+    ("5 shampoo brisa sobre 10 ml", 5, "unidad_suelta", (5, "no_indicada")),  # "sobre" es del nombre
+    ("6 fardos de papel suave 12 rollos", 6, "empaque", (6, "empaque")),
+    ("72 botellas de agua pura 600 ml", 72, "unidad_suelta", (72, "unidad_suelta")),
 ])
 def test_la_unidad_se_decide_con_el_texto(texto, cantidad, unidad, esperado):
     from novadist.negocio import unidad_del_texto
