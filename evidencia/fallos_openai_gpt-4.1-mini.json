@@ -1,0 +1,172 @@
+[
+  {
+    "caso": "D045",
+    "tipo": "no_existe",
+    "esperado": {
+      "estado": "requiere_revision",
+      "total": 330.0,
+      "motivos_revision": [
+        "producto_no_existe"
+      ]
+    },
+    "obtenido": {
+      "estado": "confirmado",
+      "total": 330.0,
+      "motivos_revision": []
+    },
+    "lineas_esperadas": [
+      [
+        "B04",
+        3
+      ]
+    ],
+    "lineas_obtenidas": [
+      [
+        "B04",
+        3
+      ]
+    ],
+    "pendientes_esperados": [
+      [
+        "producto_no_existe",
+        []
+      ]
+    ],
+    "pendientes_obtenidos": [],
+    "error": null
+  },
+  {
+    "caso": "D048",
+    "tipo": "no_existe",
+    "esperado": {
+      "estado": "requiere_revision",
+      "total": 396.0,
+      "motivos_revision": [
+        "producto_no_existe"
+      ]
+    },
+    "obtenido": {
+      "estado": "confirmado",
+      "total": 396.0,
+      "motivos_revision": []
+    },
+    "lineas_esperadas": [
+      [
+        "B05",
+        3
+      ]
+    ],
+    "lineas_obtenidas": [
+      [
+        "B05",
+        3
+      ]
+    ],
+    "pendientes_esperados": [
+      [
+        "producto_no_existe",
+        []
+      ]
+    ],
+    "pendientes_obtenidos": [],
+    "error": null
+  },
+  {
+    "caso": "D074",
+    "tipo": "unidades",
+    "esperado": {
+      "estado": "confirmado",
+      "total": 1695.5,
+      "motivos_revision": []
+    },
+    "obtenido": {
+      "estado": "confirmado",
+      "total": 2781.5,
+      "motivos_revision": []
+    },
+    "lineas_esperadas": [
+      [
+        "A11",
+        5
+      ],
+      [
+        "L01",
+        2
+      ],
+      [
+        "L02",
+        4
+      ]
+    ],
+    "lineas_obtenidas": [
+      [
+        "A09",
+        4
+      ],
+      [
+        "A11",
+        5
+      ],
+      [
+        "B09",
+        2
+      ],
+      [
+        "B12",
+        3
+      ],
+      [
+        "L01",
+        2
+      ],
+      [
+        "L02",
+        4
+      ],
+      [
+        "L03",
+        2
+      ],
+      [
+        "S01",
+        1
+      ]
+    ],
+    "pendientes_esperados": [],
+    "pendientes_obtenidos": [],
+    "error": null
+  },
+  {
+    "caso": "P008",
+    "tipo": "correccion",
+    "esperado": {
+      "estado": "confirmado",
+      "total": 700.0,
+      "motivos_revision": []
+    },
+    "obtenido": {
+      "estado": "confirmado",
+      "total": 1460.0,
+      "motivos_revision": []
+    },
+    "lineas_esperadas": [
+      [
+        "A03",
+        4
+      ]
+    ],
+    "lineas_obtenidas": [
+      [
+        "A03",
+        4
+      ],
+      [
+        "A04",
+        4
+      ]
+    ],
+    "pendientes_esperados": [],
+    "pendientes_obtenidos": [],
+    "error": null
+  }
+]

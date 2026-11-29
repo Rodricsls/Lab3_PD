@@ -1,0 +1,79 @@
+[
+  {
+    "caso": "D064",
+    "tipo": "ambiguo",
+    "esperado": {
+      "estado": "requiere_revision",
+      "total": 288.0,
+      "motivos_revision": [
+        "producto_ambiguo"
+      ]
+    },
+    "obtenido": {
+      "estado": "confirmado",
+      "total": 768.0,
+      "motivos_revision": []
+    },
+    "lineas_esperadas": [
+      [
+        "B08",
+        4
+      ]
+    ],
+    "lineas_obtenidas": [
+      [
+        "B01",
+        4
+      ],
+      [
+        "B08",
+        4
+      ]
+    ],
+    "pendientes_esperados": [
+      [
+        "producto_ambiguo",
+        [
+          "B01",
+          "B02",
+          "B03"
+        ]
+      ]
+    ],
+    "pendientes_obtenidos": [],
+    "error": null
+  },
+  {
+    "caso": "P008",
+    "tipo": "correccion",
+    "esperado": {
+      "estado": "confirmado",
+      "total": 700.0,
+      "motivos_revision": []
+    },
+    "obtenido": {
+      "estado": "confirmado",
+      "total": 1460.0,
+      "motivos_revision": []
+    },
+    "lineas_esperadas": [
+      [
+        "A03",
+        4
+      ]
+    ],
+    "lineas_obtenidas": [
+      [
+        "A03",
+        4
+      ],
+      [
+        "A04",
+        4
+      ]
+    ],
+    "pendientes_esperados": [],
+    "pendientes_obtenidos": [],
+    "error": null
+  }
+]

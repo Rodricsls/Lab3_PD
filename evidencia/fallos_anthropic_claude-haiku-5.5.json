@@ -1,0 +1,81 @@
+[
+  {
+    "caso": "D037",
+    "tipo": "agotado",
+    "esperado": {
+      "estado": "confirmado",
+      "total": 2517.12,
+      "motivos_revision": []
+    },
+    "obtenido": {
+      "estado": "requiere_revision",
+      "total": 1257.12,
+      "motivos_revision": [
+        "producto_ambiguo"
+      ]
+    },
+    "lineas_esperadas": [
+      [
+        "A12",
+        3
+      ],
+      [
+        "L04",
+        6
+      ]
+    ],
+    "lineas_obtenidas": [
+      [
+        "L04",
+        6
+      ]
+    ],
+    "pendientes_esperados": [],
+    "pendientes_obtenidos": [
+      [
+        "producto_ambiguo",
+        [
+          "A12",
+          "A13"
+        ]
+      ]
+    ],
+    "error": null
+  },
+  {
+    "caso": "D045",
+    "tipo": "no_existe",
+    "esperado": {
+      "estado": "requiere_revision",
+      "total": 330.0,
+      "motivos_revision": [
+        "producto_no_existe"
+      ]
+    },
+    "obtenido": {
+      "estado": "confirmado",
+      "total": 330.0,
+      "motivos_revision": []
+    },
+    "lineas_esperadas": [
+      [
+        "B04",
+        3
+      ]
+    ],
+    "lineas_obtenidas": [
+      [
+        "B04",
+        3
+      ]
+    ],
+    "pendientes_esperados": [
+      [
+        "producto_no_existe",
+        []
+      ]
+    ],
+    "pendientes_obtenidos": [],
+    "error": null
+  }
+]

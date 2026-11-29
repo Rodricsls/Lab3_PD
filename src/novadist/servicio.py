@@ -33,39 +33,46 @@ class ExtraccionFallida(RuntimeError):
     pass
 
 
-@mlflow.trace(name="aplicar_politicas", span_type="CHAIN")
 def aplicar_politicas(datos: Datos, cliente_id: str, recibido: datetime, extraccion: Extraccion) -> dict:
-    return armar_pedido(datos, cliente_id, recibido, extraccion).como_dict()
+    with mlflow.start_span(name="aplicar_politicas", span_type="CHAIN") as span:
+        span.set_inputs({"extraccion": extraccion.model_dump()})
+        pedido = armar_pedido(datos, cliente_id, recibido, extraccion).como_dict()
+        span.set_outputs(pedido)
+        return pedido
 
 
-@mlflow.trace(name="interpretar_pedido", span_type="AGENT")
 def interpretar(datos: Datos, extractor: Extractor, cliente_id: str, recibido: datetime,
                 mensajes: list[str], intentos: int = 2) -> dict:
-    ultimo_error: Exception | None = None
-    resultado: Resultado | None = None
-    for _ in range(intentos):
-        try:
-            resultado = extractor.extraer(mensajes)
-            break
-        except Exception as e:  # timeout, error del proveedor o salida que no cumple el esquema
-            ultimo_error = e
-            log.warning("Extracción fallida (%s): %s", extractor.modelo, e)
-    if resultado is None:
-        raise ExtraccionFallida(f"No se pudo interpretar el mensaje: {ultimo_error}")
+    # La traza registra la solicitud, no el catálogo completo.
+    with mlflow.start_span(name="interpretar_pedido", span_type="AGENT") as span:
+        span.set_inputs({"cliente_id": cliente_id, "fecha_hora": recibido.isoformat(timespec="minutes"),
+                         "mensajes": mensajes})
+        ultimo_error: Exception | None = None
+        resultado: Resultado | None = None
+        for _ in range(intentos):
+            try:
+                resultado = extractor.extraer(mensajes)
+                break
+            except Exception as e:  # timeout, error del proveedor o salida que no cumple el esquema
+                ultimo_error = e
+                log.warning("Extracción fallida (%s): %s", extractor.modelo, e)
+        if resultado is None:
+            raise ExtraccionFallida(f"No se pudo interpretar el mensaje: {ultimo_error}")
 
-    pedido = aplicar_politicas(datos, cliente_id, recibido, resultado.extraccion)
-    try:
-        mlflow.update_current_trace(tags={
-            "modelo": extractor.modelo,
-            "cliente_id": cliente_id,
-            "estado": pedido["estado"],
-            "costo_usd": f"{resultado.costo_usd or 0:.8f}",
-            "tokens_entrada": str(resultado.tokens_entrada or 0),
-            "tokens_salida": str(resultado.tokens_salida or 0),
-            "segundos_modelo": f"{resultado.segundos:.3f}",
-        })
-    except Exception:  # sin traza activa (p. ej. trazas desactivadas)
-        pass
+        pedido = aplicar_politicas(datos, cliente_id, recibido, resultado.extraccion)
+        span.set_outputs(pedido)
+        try:
+            mlflow.update_current_trace(tags={
+                "modelo": extractor.modelo,
+                "cliente_id": cliente_id,
+                "estado": pedido["estado"],
+                "costo_usd": f"{resultado.costo_usd or 0:.8f}",
+                "tokens_entrada": str(resultado.tokens_entrada or 0),
+                "tokens_salida": str(resultado.tokens_salida or 0),
+                "segundos_modelo": f"{resultado.segundos:.3f}",
+            })
+        except Exception:  # sin traza activa (p. ej. trazas desactivadas)
+            pass
     pedido["_metricas"] = {"costo_usd": resultado.costo_usd, "tokens_entrada": resultado.tokens_entrada,
                            "tokens_salida": resultado.tokens_salida, "segundos_modelo": resultado.segundos}
     return pedido
