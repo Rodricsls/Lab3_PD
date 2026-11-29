@@ -12,3 +12,4 @@ datos_publicados/
 dev_casos.txt
 
 .claude/settings.local.json
+mlflow.db
