@@ -38,16 +38,24 @@ sin decir cuál (coditos, espagueti o pasta dental).
 4. Si la distribuidora no vende el producto (cerveza, velas, gas, recargas, cigarros...), \
 skus = [].
 5. cantidad: el número que dijo el cliente para ESE producto ("cinco" = 5, "una" = 1). \
-Si no dijo cantidad, null. No conviertas unidades: indica la unidad en el campo unidad.
+Si no dijo cantidad, null. NO conviertas unidades. El tamaño de la presentación ("600 ml", \
+"40 g", "1.5 L") NO es una unidad: "3 agua pura 600 ml" es cantidad 3, unidad no_indicada. \
+unidad_suelta solo si dice botellas, latas, bolsas, sobres, libras o unidades. El campo \
+texto debe incluir la cantidad y la unidad tal como las escribió ("36 bolsas de café").
 6. Correcciones: "no, mejor 5", "corrijo: de X son 8", "ah no, de X mejor 4" son \
 accion=corregir con la cantidad nueva. Si vuelve a pedir el mismo producto sin corregir, es \
 otro agregar (se suma).
-7. "Sin X", "quíteme X", "pero no me mande X" son accion=quitar.
+7. "Sin X", "quíteme X", "pero no me mande X" son accion=quitar. Si el cliente \
+cambia un producto por otro ("mejor que el frijol sea negro"), quitar el anterior y \
+agregar el nuevo.
 8. "Lo de siempre", "lo mismo de la otra vez", "lo del último pedido", "lo de cada semana" \
 → lo_de_siempre=true (no agregues operaciones por eso; solo las de los productos extra).
 9. Si no hay ningún pedido (preguntas, saludos, agradecimientos, reclamos), es_pedido=false \
 y operaciones=[].
 10. Los mensajes van en orden; el último puede corregir a los anteriores.
+11. Los mensajes pueden venir en inglés o mezclados; asocia igual al catálogo \
+("instant noodles" = sopa rápida, "corn flour" = harina de maíz).
+12. Si una línea dice "producto: N" (p. ej. "pasta: 2"), N es la cantidad de ese producto.
 
 CATÁLOGO (sku | producto | presentación | se vende por | unidades por empaque | alias conocidos)
 {catalogo}"""
@@ -98,12 +106,25 @@ class ExtractorLLM:
         self.sistema = INSTRUCCIONES.format(catalogo=catalogo_para_prompt(datos))
         llm = ChatOpenRouter(model=modelo, api_key=api_key, temperature=temperatura,
                              timeout=int(timeout_s * 1000), max_retries=1)
-        self.cadena = llm.with_structured_output(esquema_restringido(datos), method="json_schema",
-                                                 strict=True, include_raw=True)
+        esquema = esquema_restringido(datos)
+        # json_schema estricto es lo preferido; algunos proveedores (p. ej. OpenAI vía OpenRouter)
+        # lo rechazan con este esquema y aceptan la misma estructura por function calling.
+        self.cadenas = {
+            metodo: llm.with_structured_output(esquema, method=metodo, strict=True, include_raw=True)
+            for metodo in ("json_schema", "function_calling")
+        }
+        self.metodo = "json_schema"
 
     def extraer(self, mensajes: list[str]) -> Resultado:
         inicio = time.perf_counter()
-        salida = self.cadena.invoke([SystemMessage(self.sistema), HumanMessage(mensaje_usuario(mensajes))])
+        entrada = [SystemMessage(self.sistema), HumanMessage(mensaje_usuario(mensajes))]
+        try:
+            salida = self.cadenas[self.metodo].invoke(entrada)
+        except Exception as e:
+            if self.metodo != "json_schema" or "Provider returned error" not in str(e):
+                raise
+            self.metodo = "function_calling"  # se recuerda para las siguientes solicitudes
+            salida = self.cadenas[self.metodo].invoke(entrada)
         if salida.get("parsing_error") or salida.get("parsed") is None:
             raise ValueError(f"El modelo no devolvió el esquema: {salida.get('parsing_error')}")
         raw = salida["raw"]
