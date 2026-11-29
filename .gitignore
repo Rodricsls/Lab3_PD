@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+mlruns/
+mlartifacts/
+
+# Datos publicados y credenciales: nunca en el repositorio
+datos_publicados/
+.env
+dev_casos.txt
+
+.claude/settings.local.json
