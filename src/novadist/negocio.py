@@ -8,6 +8,7 @@ precios y condiciones salen solo de los datos publicados.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -70,6 +71,29 @@ def ultimo_pedido_entregado(datos: Datos, cliente_id: str, hasta: date) -> list[
     return list(zip(filas["sku"], filas["cantidad"].astype(int), strict=True))
 
 
+SUELTAS = re.compile(r"\b(botell|lat|bols|sobre|unidad|libra|paquet|rollo|bote|pieza)\w*", re.IGNORECASE)
+DOCENA = re.compile(r"\b(media|medio|\d+|una|un|dos|tres|cuatro|cinco|seis)?\s*docenas?\b", re.IGNORECASE)
+NUMEROS = {"un": 1, "una": 1, "dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6}
+
+
+def unidad_del_texto(texto: str, cantidad: int | None, unidad: str) -> tuple[int | None, str]:
+    """La unidad se decide con el texto del cliente, no con el modelo.
+
+    Solo es 'suelta' si el fragmento lo dice (botellas, latas, bolsas, sobres, libras…); el
+    tamaño de la presentación ('600 ml', '40 g') no es una unidad. 'Docena' se cuenta en
+    unidades sueltas (media docena = 6).
+    """
+    if m := DOCENA.search(texto):
+        palabra = (m.group(1) or "una").lower()
+        if palabra in ("media", "medio"):
+            return 6, "unidad_suelta"
+        docenas = int(palabra) if palabra.isdigit() else NUMEROS.get(palabra, 1)
+        return docenas * 12, "unidad_suelta"
+    if SUELTAS.search(texto):
+        return cantidad, "unidad_suelta"
+    return cantidad, ("empaque" if unidad == "empaque" else "no_indicada")
+
+
 def _cantidad_en_empaques(cantidad: int | None, unidad: str, por_empaque: int) -> int | None:
     """Unidades de venta; None si las unidades sueltas no forman empaques completos."""
     if cantidad is None:
@@ -108,7 +132,8 @@ def armar_pedido(datos: Datos, cliente_id: str, recibido: datetime, ext: Extracc
             pendientes.append({"motivo": "producto_ambiguo", "texto": op.texto, "opciones": validos})
             continue
         sku = validos[0]
-        cantidad = _cantidad_en_empaques(op.cantidad, op.unidad,
+        cantidad_cliente, unidad = unidad_del_texto(op.texto, op.cantidad, op.unidad)
+        cantidad = _cantidad_en_empaques(cantidad_cliente, unidad,
                                          int(datos.producto(sku)["unidades_por_empaque"]))
         if cantidad is None:
             pendientes.append({"motivo": "cantidad_no_convertible", "texto": op.texto, "opciones": [sku]})

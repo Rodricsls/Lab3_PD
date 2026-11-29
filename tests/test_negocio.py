@@ -21,10 +21,11 @@ def test_pedido_simple_confirmado(datos):
     assert "Recibimos su pedido" in p.mensaje_cliente and "Q812.50" in p.mensaje_cliente
 
 
-@pytest.mark.parametrize("cantidad, unidad, esperado", [
-    (48, "unidad_suelta", 2), (2, "docena", 1), (None, "no_indicada", 1), (3, "empaque", 3)])
-def test_conversion_exacta_de_unidades(datos, cantidad, unidad, esperado):
-    p = armar_pedido(datos, "T01", LUNES_9AM, ext(op(["G01"], cantidad, unidad)))
+@pytest.mark.parametrize("texto, cantidad, unidad, esperado", [
+    ("48 botellas de sol", 48, "unidad_suelta", 2), ("dos docenas de sol", 2, "docena", 1),
+    ("sol 600", None, "no_indicada", 1), ("3 fardos de sol", 3, "empaque", 3)])
+def test_conversion_exacta_de_unidades(datos, texto, cantidad, unidad, esperado):
+    p = armar_pedido(datos, "T01", LUNES_9AM, ext(op(["G01"], cantidad, unidad, texto=texto)))
     assert p.lineas[0]["cantidad"] == esperado
 
 
@@ -125,3 +126,17 @@ def test_reglas_reproducen_las_respuestas_esperadas_de_desarrollo():
         for l in e["lineas"]:
             p = d.producto(l["sku"])
             assert descuento(d, p["categoria"], l["cantidad"]) == l["descuento_pct"], caso["id"]
+
+
+@pytest.mark.parametrize("texto, cantidad, unidad, esperado", [
+    ("36 bolsas de café", 36, "empaque", (36, "unidad_suelta")),
+    ("una docena de cloro", 12, "empaque", (12, "unidad_suelta")),
+    ("dos docenas de kola", 2, "docena", (24, "unidad_suelta")),
+    ("media docena de pasta dental", 6, "no_indicada", (6, "unidad_suelta")),
+    ("3 agua pura cristal 600 ml", 3, "unidad_suelta", (3, "no_indicada")),  # el tamaño no es unidad
+    ("4 farditos de agua", 4, "empaque", (4, "empaque")),
+])
+def test_la_unidad_se_decide_con_el_texto(texto, cantidad, unidad, esperado):
+    from novadist.negocio import unidad_del_texto
+
+    assert unidad_del_texto(texto, cantidad, unidad) == esperado
