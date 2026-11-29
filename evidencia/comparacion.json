@@ -1,0 +1,78 @@
+[
+  {
+    "modelo": "google/gemini-2.5-flash-lite",
+    "casos": 114,
+    "errores": 0,
+    "mensaje_coherente": 1.0,
+    "motivos_correctos": 0.9912,
+    "sustituciones_correctas": 1.0,
+    "fecha_correcta": 1.0,
+    "total_correcto": 0.9825,
+    "lineas_correctas": 0.9825,
+    "pedido_exacto": 0.9825,
+    "estado_correcto": 0.9912,
+    "pendientes_correctos": 0.9912,
+    "latencia_p50_s": 1.978,
+    "latencia_p95_s": 2.347,
+    "costo_total_usd": 0.018325,
+    "costo_por_1000_pedidos_usd": 0.1607,
+    "tokens_entrada_medios": 2218,
+    "tokens_salida_medios": 162,
+    "run_id": "29a6f91d92a84ea59cdc1283e03baa02",
+    "fallos_por_tipo": {
+      "ambiguo": 1,
+      "correccion": 1
+    }
+  },
+  {
+    "modelo": "anthropic/claude-haiku-5.5",
+    "casos": 114,
+    "errores": 0,
+    "estado_correcto": 0.9825,
+    "lineas_correctas": 0.9912,
+    "fecha_correcta": 1.0,
+    "pendientes_correctos": 0.9825,
+    "total_correcto": 0.9912,
+    "pedido_exacto": 0.9825,
+    "mensaje_coherente": 1.0,
+    "sustituciones_correctas": 1.0,
+    "motivos_correctos": 0.9825,
+    "latencia_p50_s": 2.348,
+    "latencia_p95_s": 3.695,
+    "costo_total_usd": 0.064648,
+    "costo_por_1000_pedidos_usd": 0.5671,
+    "tokens_entrada_medios": 4588,
+    "tokens_salida_medios": 207,
+    "run_id": "73fe6022b1224d6ba008f846e1899d23",
+    "fallos_por_tipo": {
+      "agotado": 1,
+      "no_existe": 1
+    }
+  },
+  {
+    "modelo": "openai/gpt-4.1-mini",
+    "casos": 114,
+    "errores": 0,
+    "lineas_correctas": 0.9825,
+    "total_correcto": 0.9825,
+    "estado_correcto": 0.9825,
+    "motivos_correctos": 0.9825,
+    "fecha_correcta": 1.0,
+    "mensaje_coherente": 1.0,
+    "sustituciones_correctas": 1.0,
+    "pendientes_correctos": 0.9825,
+    "pedido_exacto": 0.9649,
+    "latencia_p50_s": 2.793,
+    "latencia_p95_s": 3.492,
+    "costo_total_usd": 0.053854,
+    "costo_por_1000_pedidos_usd": 0.4724,
+    "tokens_entrada_medios": 2671,
+    "tokens_salida_medios": 88,
+    "run_id": "f01d5e6c655c4cdd9a018b240d05ed21",
+    "fallos_por_tipo": {
+      "no_existe": 2,
+      "unidades": 1,
+      "correccion": 1
+    }
+  }
+]
